@@ -26,10 +26,10 @@ def make_tile(label, st, w=560, h=960, crop_face=False):
         # Subtle shadow on floor
         d0 = ImageDraw.Draw(tile)
         d0.ellipse([w // 2 - 120, h - 75, w // 2 + 120, h - 35], fill=(224, 228, 236))
-        scale = min((w - 20) / im.width, (h - 90) / im.height)
+        scale = min((w - 10) / im.width, (h - 70) / im.height)
         nw, nh = int(im.width * scale), int(im.height * scale)
         im_r = im.resize((nw, nh), Image.LANCZOS)
-        tile.paste(im_r, ((w - nw) // 2, h - nh - 40), im_r)
+        tile.paste(im_r, ((w - nw) // 2, h - nh - 30), im_r)
 
     d = ImageDraw.Draw(tile)
     ft = ImageFont.truetype(FONT_PATH, 32 if not crop_face else 28)

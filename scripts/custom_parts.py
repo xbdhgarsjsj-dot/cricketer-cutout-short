@@ -17,23 +17,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FONT_PATH = os.path.join(HERE, '..', 'assets', 'anton-latin-400-normal.woff')
 _FONT_CACHE = {}
 
-INK = (34, 26, 32)
+INK = (32, 24, 30)
 
 # Sampled & balanced paper-cutout palette from the reference character image
 PALETTE = {
-    'skin': '#F6B07B',
-    'skin_lit': '#FAD0A9',
-    'skin_shade': '#D78A58',
-    'stubble': '#C8845A',
-    'stubble_tick': '#5E4234',
-    'lip_upper': '#B66B5B',
-    'lip_lower': '#D18270',
-    'hair': '#181414',
-    'hair_curl': '#282224',
-    'brow': '#1A1516',
+    'skin': '#F4AF7A',
+    'skin_lit': '#FAD2AC',
+    'skin_shade': '#D28654',
+    'stubble': '#CF8D5E',
+    'lip_upper': '#B96D5D',
+    'lip_lower': '#D48673',
+    'hair': '#171314',
+    'hair_shine': '#302A2D',
+    'brow': '#181415',
     'jersey': '#117CEE',
-    'jersey_lit': '#2B98FA',
-    'jersey_dark': '#0B5DC4',
+    'jersey_lit': '#2D9AFA',
+    'jersey_dark': '#0A59BF',
     'orange': '#FB7410',
     'navy': '#163B82',
     'gold': '#EAB83E',
@@ -51,10 +50,6 @@ def _font(size):
     if s not in _FONT_CACHE:
         _FONT_CACHE[s] = ImageFont.truetype(FONT_PATH, s)
     return _FONT_CACHE[s]
-
-
-def _oval_pts(cx, cy, rx, ry, n=36):
-    return [(cx + rx * math.cos(2 * math.pi * i / n), cy + ry * math.sin(2 * math.pi * i / n)) for i in range(n)]
 
 
 def _rect(x0, y0, x1, y1):
@@ -76,81 +71,74 @@ def _cricketer_hand(p, wrist, ang, shape, skin, r):
     """Articulated paper-cutout hand with readable fingers and thumb."""
     a = math.radians(ang)
     ux, uy = math.sin(a), math.cos(a)
-    palm = (wrist[0] + ux * r * 0.92, wrist[1] + uy * r * 0.92)
+    palm = (wrist[0] + ux * r * 0.90, wrist[1] + uy * r * 0.90)
     fingers = {
-        'open': [(-56, 1.55), (-22, 1.85), (6, 1.95), (34, 1.75), (86, 1.32)],
-        'point': [(0, 2.35), (84, 1.05)],
+        'open': [(-56, 1.50), (-22, 1.80), (6, 1.90), (34, 1.70), (86, 1.28)],
+        'point': [(0, 2.25), (84, 1.00)],
         'fist': [(68, 0.85)],
-        'relaxed': [(-24, 1.15), (-4, 1.28), (16, 1.18), (62, 0.95)],
+        'relaxed': [(-24, 1.12), (-4, 1.24), (16, 1.14), (62, 0.92)],
     }[shape]
     ends = [polar(palm, ang + off, r * ln) for off, ln in fingers]
     for e in ends:
-        p.stroke([palm, e], p.edge, r * 0.50 + p.ow * 1.45)
-    p.oval(palm[0], palm[1], r * 0.96, r * 0.94, skin, ow=p.ow * 0.85, rough=0.35)
+        p.stroke([palm, e], p.edge, r * 0.48 + p.ow * 1.4)
+    p.oval(palm[0], palm[1], r * 0.94, r * 0.92, skin, ow=p.ow * 0.85, rough=0.25)
     for e in ends:
-        p.stroke([palm, e], skin, r * 0.50)
+        p.stroke([palm, e], skin, r * 0.48)
 
 
 def _draw_wrist_bracelets(p, wrist, ang, r):
-    """Black rubber band + beaded bracelet on the wearer's right wrist (viewer's left)."""
+    """Black rubber band + beaded bracelet hugging the wearer's right wrist (viewer's left)."""
     a = math.radians(ang)
-    # Direction along forearm (from elbow toward wrist) and perpendicular across wrist
     ux, uy = math.sin(a), math.cos(a)
     nx, ny = math.cos(a), -math.sin(a)
-    hw = r * 1.06
+    hw = r * 0.94
 
     # Black rubber band near wrist
-    c1 = (wrist[0] - ux * 8, wrist[1] - uy * 8)
+    c1 = (wrist[0] - ux * 7, wrist[1] - uy * 7)
     band1 = [
-        (c1[0] - nx * hw - ux * 4.5, c1[1] - ny * hw - uy * 4.5),
-        (c1[0] + nx * hw - ux * 4.5, c1[1] + ny * hw - uy * 4.5),
-        (c1[0] + nx * hw + ux * 4.5, c1[1] + ny * hw + uy * 4.5),
-        (c1[0] - nx * hw + ux * 4.5, c1[1] - ny * hw + uy * 4.5),
+        (c1[0] - nx * hw - ux * 4.0, c1[1] - ny * hw - uy * 4.0),
+        (c1[0] + nx * hw - ux * 4.0, c1[1] + ny * hw - uy * 4.0),
+        (c1[0] + nx * hw + ux * 4.0, c1[1] + ny * hw + uy * 4.0),
+        (c1[0] - nx * hw + ux * 4.0, c1[1] - ny * hw + uy * 4.0),
     ]
-    p.poly(band1, PALETTE['band_black'], ow=2.5, rough=0.2)
+    p.poly(band1, PALETTE['band_black'], ow=2.0, rough=0.1)
 
     # Thin beaded mala bracelet slightly higher on forearm
-    c2 = (wrist[0] - ux * 19, wrist[1] - uy * 19)
-    for i, t in enumerate(np.linspace(-0.85, 0.85, 6)):
+    c2 = (wrist[0] - ux * 17, wrist[1] - uy * 17)
+    for i, t in enumerate(np.linspace(-0.82, 0.82, 6)):
         bx = c2[0] + nx * hw * t
         by = c2[1] + ny * hw * t
         col = PALETTE['bead_light'] if i % 2 == 0 else PALETTE['bead_dark']
-        p.oval(bx, by, 4.2, 4.2, col, ow=1.8, rough=0.0)
+        p.oval(bx, by, 3.6, 3.6, col, ow=1.5, rough=0.0)
 
 
 def _draw_shoe(p, ankle, side_dir, walk_mode):
     """Clean white-and-blue athletic cricket sneaker with orange stripe."""
     ax, ay = ankle
-    # Facing direction: point slightly outward when standing front, or forward (+1) when walking
     d = 1 if walk_mode else side_dir
     sole_y = ay + 20
-    # Shoe upper cutout
     upper = [
-        (ax - 18 * d, ay - 2),
-        (ax + 16 * d, ay - 2),
-        (ax + 44 * d, ay + 9),
-        (ax + 46 * d, sole_y - 3),
-        (ax - 22 * d, sole_y - 3),
+        (ax - 17 * d, ay - 2),
+        (ax + 15 * d, ay - 2),
+        (ax + 42 * d, ay + 9),
+        (ax + 44 * d, sole_y - 3),
+        (ax - 20 * d, sole_y - 3),
     ]
-    p.poly(upper, PALETTE['white'], ow=3.6, rough=0.25)
-    # Blue heel counter layer
+    p.poly(upper, PALETTE['white'], ow=3.5, rough=0.2)
     heel = [
-        (ax - 18 * d, ay - 1),
+        (ax - 17 * d, ay - 1),
         (ax - 1 * d, ay + 2),
         (ax - 4 * d, sole_y - 4),
-        (ax - 21 * d, sole_y - 4),
+        (ax - 19 * d, sole_y - 4),
     ]
-    p.poly(heel, PALETTE['jersey'], ow=2.2, rough=0.15)
-    # Orange sporty side flash
-    p.stroke([(ax + 4 * d, ay + 10), (ax + 28 * d, ay + 12)], PALETTE['orange'], 5)
-    # Sole
-    p.poly(_rect(min(ax - 23 * d, ax + 47 * d), sole_y - 4, max(ax - 23 * d, ax + 47 * d), sole_y + 4),
-           PALETTE['shoe_sole'], ow=2.5, rough=0.15)
+    p.poly(heel, PALETTE['jersey'], ow=2.0, rough=0.1)
+    p.stroke([(ax + 4 * d, ay + 10), (ax + 26 * d, ay + 12)], PALETTE['orange'], 4.5)
+    p.poly(_rect(min(ax - 21 * d, ax + 45 * d), sole_y - 4, max(ax - 21 * d, ax + 45 * d), sole_y + 4),
+           PALETTE['shoe_sole'], ow=2.2, rough=0.1)
 
 
 def _draw_legs_and_shorts(p, cx, hip, leg_len, walk, o):
-    """Athletic India-blue track pants with orange pocket piping and shoes."""
-    feet_pts = []
+    """Athletic India-blue track pants with orange pocket piping and sneakers."""
     leg_data = []
     for sgn, phase in ((-1, math.pi), (1, 0)):
         if walk is not None:
@@ -159,26 +147,22 @@ def _draw_legs_and_shorts(p, cx, hip, leg_len, walk, o):
             hip_x = cx + sgn * 38
             ankle_x = hip_x + math.sin(math.radians(swing)) * leg_len
             ankle_y = FEET - 22 - lift
-            # Subtle knee bend forward during stride
             knee_bend = max(0, math.cos(walk + phase)) * 24
             knee_x = (hip_x + ankle_x) / 2 + knee_bend
             knee_y = (hip + ankle_y) / 2 - lift * 0.25
         else:
-            hip_x = cx + sgn * 45
-            knee_x = cx + sgn * 50
-            ankle_x = cx + sgn * 54
+            hip_x = cx + sgn * 44
+            knee_x = cx + sgn * 49
+            ankle_x = cx + sgn * 52
             knee_y = hip + leg_len * 0.48
             ankle_y = FEET - 22
         leg_data.append((sgn, (hip_x, hip + 14), (knee_x, knee_y), (ankle_x, ankle_y)))
-        feet_pts.append((ankle_x, ankle_y))
 
-    # Draw shoes behind/under pant cuffs
     for sgn, _, _, ankle in leg_data:
         _draw_shoe(p, ankle, sgn, walk is not None)
 
-    # Draw tailored paper-cutout pant legs (thigh -> knee -> ankle)
     for sgn, hp, kn, ak in leg_data:
-        w_hip, w_knee, w_ank = 45, 34, 26
+        w_hip, w_knee, w_ank = 44, 33, 25
         pant_poly = [
             (hp[0] - w_hip, hp[1]),
             (hp[0] + w_hip, hp[1]),
@@ -187,72 +171,63 @@ def _draw_legs_and_shorts(p, cx, hip, leg_len, walk, o):
             (ak[0] - w_ank, ak[1]),
             (kn[0] - w_knee, kn[1]),
         ]
-        p.poly(pant_poly, o['bottom'], ow=4.0, rough=0.35)
-        # Subtle inner crease line
-        p.stroke([(kn[0] - sgn * 6, kn[1] - 10), (ak[0] - sgn * 4, ak[1] - 20)], PALETTE['jersey_dark'], 2.5)
-        # Small white swoosh on viewer's right thigh (matching reference)
+        p.poly(pant_poly, o['bottom'], ow=3.8, rough=0.3)
+        p.stroke([(kn[0] - sgn * 6, kn[1] - 10), (ak[0] - sgn * 4, ak[1] - 20)], PALETTE['jersey_dark'], 2.4)
         if sgn > 0:
             _swoosh(p, hp[0] + 12, hp[1] + 150, scale=0.95, flip=1)
 
-    # Upper pelvis/shorts block overlapping leg tops
     pelvis = [
-        (cx - 88, hip - 6),
-        (cx + 88, hip - 6),
-        (cx + 95, hip + 108),
-        (cx + 12, hip + 114),
+        (cx - 86, hip - 6),
+        (cx + 86, hip - 6),
+        (cx + 92, hip + 106),
+        (cx + 12, hip + 112),
         (cx, hip + 88),
-        (cx - 12, hip + 114),
-        (cx - 95, hip + 108),
+        (cx - 12, hip + 112),
+        (cx - 92, hip + 106),
     ]
-    p.poly(pelvis, o['bottom'], ow=4.2, rough=0.35)
+    p.poly(pelvis, o['bottom'], ow=4.0, rough=0.3)
 
-    # Bright orange diagonal pocket piping + white zip tab on both hips
     for sgn in (-1, 1):
-        p0 = (cx + sgn * 68, hip + 26)
-        p1 = (cx + sgn * 91, hip + 94)
+        p0 = (cx + sgn * 66, hip + 26)
+        p1 = (cx + sgn * 88, hip + 92)
         p.stroke([p0, p1], PALETTE['orange'], 7.5)
         p.stroke([(p0[0] - sgn * 6, p0[1] - 2), (p0[0] + sgn * 5, p0[1] + 2)], PALETTE['white'], 4.5)
 
-    # Elastic ribbed waistband
     p.poly([
-        (cx - 87, hip - 26),
-        (cx + 87, hip - 26),
-        (cx + 90, hip + 6),
-        (cx - 90, hip + 6),
-    ], PALETTE['jersey_dark'], ow=3.8, rough=0.25)
-    for gx in range(-68, 72, 22):
-        p.stroke([(cx + gx, hip - 23), (cx + gx, hip + 3)], PALETTE['jersey'], 2.5)
+        (cx - 85, hip - 26),
+        (cx + 85, hip - 26),
+        (cx + 88, hip + 6),
+        (cx - 88, hip + 6),
+    ], PALETTE['jersey_dark'], ow=3.6, rough=0.2)
+    for gx in range(-66, 70, 22):
+        p.stroke([(cx + gx, hip - 23), (cx + gx, hip + 3)], PALETTE['jersey'], 2.4)
 
 
 def _draw_jersey(p, cx, sh, hip, o):
     """Layered India cricket jersey: torso, tonal waves, orange stripes, collar, badges, INDIA text."""
-    # Main torso cutout with V-tapered shoulders and slight bloused tuck above waist
     torso = [
         (cx - 42, sh - 6),
         (cx + 42, sh - 6),
-        (cx + 106, sh + 28),
-        (cx + 96, sh + 148),
-        (cx + 91, hip - 24),
-        (cx + 84, hip - 14),
-        (cx - 84, hip - 14),
-        (cx - 91, hip - 24),
-        (cx - 96, sh + 148),
-        (cx - 106, sh + 28),
+        (cx + 100, sh + 26),
+        (cx + 92, sh + 148),
+        (cx + 87, hip - 24),
+        (cx + 81, hip - 14),
+        (cx - 81, hip - 14),
+        (cx - 87, hip - 24),
+        (cx - 92, sh + 148),
+        (cx - 100, sh + 26),
     ]
-    p.poly(torso, o['top'], ow=4.2, rough=0.35)
+    p.poly(torso, o['top'], ow=4.0, rough=0.3)
 
-    # Tonal deep-blue diagonal stripe accent across lower chest/ribcage
     for i in range(6):
-        y0 = sh + 150 + i * 19
+        y0 = sh + 150 + i * 20
         y1 = y0 + 55
         if y1 < hip - 22:
-            p.stroke([(cx - 82, y1), (cx + 80, y0 - 30)], PALETTE['jersey_dark'], 4.2)
+            p.stroke([(cx - 78, y1), (cx + 76, y0 - 30)], PALETTE['jersey_dark'], 4.0)
 
-    # Left-chest (viewer's left) vertical orange stripes bounded cleanly below diagonal split
-    for sx in range(-84, -10, 9):
-        # Shoulder top y slopes gently from collar (-42, sh-6) out to (-106, sh+28)
-        top_y = sh + 2 + max(0, (-sx - 42) * 0.42)
-        # Diagonal split runs from (cx-10, sh+6) down-left to (cx-88, sh+142)
+    # Left-chest (viewer's left) vertical orange stripes
+    for sx in range(-80, -10, 9):
+        top_y = sh + 2 + max(0, (-sx - 42) * 0.44)
         split_y = sh + 6 + (-sx - 10) * 1.75
         bot_y = min(hip - 42, split_y)
         if bot_y > top_y + 10:
@@ -260,7 +235,7 @@ def _draw_jersey(p, cx, sh, hip, o):
 
     # Right-chest (viewer's right) diagonal orange stripes radiating from collar
     for i in range(6):
-        x0 = cx + 8 + i * 11
+        x0 = cx + 8 + i * 10.5
         y0 = sh + 10 + i * 3
         x1 = cx + 2 + i * 4
         y1 = sh + 66 - i * 4
@@ -268,10 +243,9 @@ def _draw_jersey(p, cx, sh, hip, o):
             p.stroke([(x0, y0), (x1, y1)], PALETTE['orange'], 3.8)
 
     # T20 World Twenty20 patch (viewer's left chest)
-    px, py = cx - 49, sh + 96
+    px, py = cx - 47, sh + 96
     p.poly([(px - 22, py - 24), (px + 22, py - 24), (px + 20, py + 24), (px - 20, py + 24)],
-           PALETTE['navy'], ow=2.5, rough=0.15)
-    # Stylized white lotus/trophy crown petals + mini T20 bar
+           PALETTE['navy'], ow=2.5, rough=0.1)
     for ang in (-48, -24, 0, 24, 48):
         tip = (px + math.sin(math.radians(ang)) * 15, py + 2 - math.cos(math.radians(ang)) * 17)
         p.stroke([(px, py + 2), tip], PALETTE['white'], 3.5)
@@ -280,13 +254,13 @@ def _draw_jersey(p, cx, sh, hip, o):
     p.d.text((px * SS, (py + 11.5) * SS), 'T20', font=_font(10), fill=(18, 52, 126), anchor='mm')
 
     # Gold-rimmed round BCCI-style crest (viewer's right chest)
-    bx, by = cx + 52, sh + 92
+    bx, by = cx + 50, sh + 92
     star_outer = [
         (bx + (24 if i % 2 == 0 else 19) * math.cos(i * math.pi / 12),
          by + (24 if i % 2 == 0 else 19) * math.sin(i * math.pi / 12))
         for i in range(24)
     ]
-    p.poly(star_outer, PALETTE['gold'], ow=2.4, rough=0.0)
+    p.poly(star_outer, PALETTE['gold'], ow=2.2, rough=0.0)
     p.oval(bx, by, 16, 16, PALETTE['navy'], ow=1.8, rough=0.0)
     p.oval(bx, by, 10.5, 10.5, PALETTE['sky_crest'], edge=False, rough=0.0)
     star_inner = [
@@ -296,126 +270,128 @@ def _draw_jersey(p, cx, sh, hip, o):
     ]
     p.poly(star_inner, PALETTE['gold'], edge=False, rough=0.0)
 
-    # Center chest bold "INDIA" lettering (crisp navy + white border + bright orange fill)
-    ix, iy = cx, sh + 156
-    ft = _font(44)
+    # Center chest bold "INDIA" lettering (dark outline -> white outline -> orange fill)
+    ix, iy = cx, sh + 158
+    ft = _font(50)
     p.d = ImageDraw.Draw(p.im)
-    p.d.text((ix * SS, iy * SS), 'INDIA', font=ft, fill=(14, 42, 108),
-             anchor='mm', stroke_width=int(6 * SS), stroke_fill=(14, 42, 108))
+    p.d.text((ix * SS, iy * SS), 'INDIA', font=ft, fill=(14, 24, 52),
+             anchor='mm', stroke_width=int(6.5 * SS), stroke_fill=(14, 24, 52))
     p.d.text((ix * SS, iy * SS), 'INDIA', font=ft, fill=(255, 255, 255),
-             anchor='mm', stroke_width=int(3.6 * SS), stroke_fill=(255, 255, 255))
+             anchor='mm', stroke_width=int(4.0 * SS), stroke_fill=(255, 255, 255))
     p.d.text((ix * SS, iy * SS), 'INDIA', font=ft, fill=(251, 116, 16), anchor='mm')
 
     # Mandarin collar & front placket with button
     p.poly([
-        (cx - 43, sh - 12),
+        (cx - 42, sh - 12),
         (cx - 10, sh + 10),
         (cx + 10, sh + 10),
-        (cx + 43, sh - 12),
-        (cx + 46, sh + 10),
+        (cx + 42, sh - 12),
+        (cx + 45, sh + 10),
         (cx + 8, sh + 30),
         (cx - 8, sh + 30),
-        (cx - 46, sh + 10),
-    ], PALETTE['jersey_lit'], ow=3.4, rough=0.2)
-    # Short placket + small blue button
-    p.poly(_rect(cx - 9, sh + 16, cx + 9, sh + 72), PALETTE['jersey_dark'], ow=2.8, rough=0.1)
-    p.oval(cx - 1, sh + 46, 4.5, 4.5, PALETTE['jersey_lit'], ow=1.8, rough=0.0)
+        (cx - 45, sh + 10),
+    ], PALETTE['jersey_lit'], ow=3.2, rough=0.15)
+    p.poly(_rect(cx - 9, sh + 16, cx + 9, sh + 72), PALETTE['jersey_dark'], ow=2.5, rough=0.1)
+    p.oval(cx - 1, sh + 46, 4.5, 4.5, PALETTE['jersey_lit'], ow=1.6, rough=0.0)
 
 
 def _draw_cricketer_arm(p, side, root, elbow, wrist, ang, hand_shape, o, lr):
-    """Draw short-sleeved athletic arm: bare muscular forearm + tailored blue sleeve."""
+    """Draw short-sleeved athletic arm with rounded shoulder cap + bare muscular forearm."""
     # Bare upper-to-lower arm
-    p.limb([root, elbow, wrist], lr * 0.96, o['skin'])
-    # Wrist bracelets on viewer's left arm ('b')
+    p.limb([root, elbow, wrist], lr * 0.94, o['skin'])
     if side == 'b':
         _draw_wrist_bracelets(p, wrist, ang, lr)
-    # Hand
-    _cricketer_hand(p, wrist, ang, hand_shape, o['skin'], lr * 1.12)
+    _cricketer_hand(p, wrist, ang, hand_shape, o['skin'], lr * 1.10)
 
-    # Tailored short sleeve paper-cutout polygon aligned along shoulder -> elbow
+    # Rounded raglan-style short sleeve aligned smoothly from shoulder into upper arm
     dx, dy = elbow[0] - root[0], elbow[1] - root[1]
     seg_len = math.hypot(dx, dy) or 1.0
     ux, uy = dx / seg_len, dy / seg_len
     nx, ny = -uy, ux
     slv_end = (root[0] + ux * seg_len * 0.56, root[1] + uy * seg_len * 0.56)
-    r_sh = lr * 1.48
-    r_cuff = lr * 1.28
-    # Extend root slightly inward so sleeve overlaps shoulder cleanly
-    slv_top = (root[0] - ux * 16, root[1] - uy * 16)
-    sleeve_poly = [
-        (slv_top[0] - nx * r_sh, slv_top[1] - ny * r_sh),
-        (slv_top[0] + nx * r_sh, slv_top[1] + ny * r_sh),
+    r_sh = lr * 1.32
+    r_cuff = lr * 1.24
+
+    # Smooth domed shoulder cap (no sharp protruding box corners!)
+    cap_pts = []
+    for k in range(9):
+        t = -1.0 + 2.0 * k / 8.0
+        bulge = math.sqrt(max(0.0, 1.0 - t * t)) * 12.0
+        cap_pts.append((
+            root[0] + nx * r_sh * t - ux * bulge,
+            root[1] + ny * r_sh * t - uy * bulge,
+        ))
+    sleeve_poly = cap_pts + [
         (slv_end[0] + nx * r_cuff, slv_end[1] + ny * r_cuff),
         (slv_end[0] - nx * r_cuff, slv_end[1] - ny * r_cuff),
     ]
-    p.poly(sleeve_poly, o['top'], ow=4.0, rough=0.3)
-    # Cuff hem line
+    p.poly(sleeve_poly, o['top'], ow=3.8, rough=0.25)
+
     p.stroke([
         (slv_end[0] - nx * (r_cuff - 3) - ux * 5, slv_end[1] - ny * (r_cuff - 3) - uy * 5),
         (slv_end[0] + nx * (r_cuff - 3) - ux * 5, slv_end[1] + ny * (r_cuff - 3) - uy * 5),
-    ], PALETTE['jersey_dark'], 2.5)
+    ], PALETTE['jersey_dark'], 2.4)
+
     # White sleeve swooshes (2 stacked on viewer's left 'b', 1 on viewer's right 'f')
     outer = -1 if side == 'b' else 1
-    mid_slv = ((slv_top[0] + slv_end[0]) * 0.5, (slv_top[1] + slv_end[1]) * 0.5)
+    mid_slv = (root[0] + ux * seg_len * 0.30, root[1] + uy * seg_len * 0.30)
     sx_base = mid_slv[0] + nx * r_cuff * 0.42 * outer
     sy_base = mid_slv[1] + ny * r_cuff * 0.42 * outer
     if side == 'b':
-        _swoosh(p, sx_base - ux * 10, sy_base - uy * 10, scale=0.65, flip=1)
-        _swoosh(p, sx_base + ux * 11, sy_base + uy * 11, scale=0.65, flip=1)
+        _swoosh(p, sx_base - ux * 9, sy_base - uy * 9, scale=0.62, flip=1)
+        _swoosh(p, sx_base + ux * 10, sy_base + uy * 10, scale=0.62, flip=1)
     else:
-        _swoosh(p, sx_base + ux * 4, sy_base + uy * 4, scale=0.72, flip=-1)
+        _swoosh(p, sx_base + ux * 3, sy_base + uy * 3, scale=0.68, flip=-1)
 
 
 def _cricketer_mouth(p, cx, cy, w, shape):
-    """Natural two-tone lips when closed + clear lip-sync visemes (small, A, O, E, smile, frown)."""
-    dark = (108, 30, 36)
+    """Natural lips when closed + crisp lip-sync visemes (small, A, O, E, smile, frown)."""
+    dark = (104, 28, 34)
     tongue = (224, 96, 98)
     teeth = (250, 248, 244)
     if shape == 'closed':
-        # Natural upper & fuller lower lip matching reference
         p.poly([
-            (cx - w * 0.42, cy + 1),
-            (cx - w * 0.14, cy - 6),
-            (cx, cy - 3),
-            (cx + w * 0.14, cy - 6),
-            (cx + w * 0.42, cy + 1),
+            (cx - w * 0.46, cy + 1),
+            (cx - w * 0.14, cy - 5),
+            (cx, cy - 2.5),
+            (cx + w * 0.14, cy - 5),
+            (cx + w * 0.46, cy + 1),
             (cx + w * 0.18, cy + 2),
             (cx - w * 0.18, cy + 2),
-        ], PALETTE['lip_upper'], ow=2.2, rough=0.15)
+        ], PALETTE['lip_upper'], edge=False, rough=0.0)
         p.poly([
-            (cx - w * 0.34, cy + 2),
-            (cx + w * 0.34, cy + 2),
-            (cx + w * 0.18, cy + 12),
-            (cx - w * 0.18, cy + 12),
-        ], PALETTE['lip_lower'], ow=2.2, rough=0.15)
-        p.stroke([(cx - w * 0.42, cy + 1), (cx, cy + 3), (cx + w * 0.42, cy + 1)], p.edge, 3.8)
+            (cx - w * 0.36, cy + 2),
+            (cx + w * 0.36, cy + 2),
+            (cx + w * 0.18, cy + 11),
+            (cx - w * 0.18, cy + 11),
+        ], PALETTE['lip_lower'], ow=1.5, rough=0.1)
+        p.stroke([(cx - w * 0.46, cy + 1), (cx, cy + 2.5), (cx + w * 0.46, cy + 1)], p.edge, 3.4)
     elif shape == 'smile':
         p.stroke([
             (cx - w * 0.50, cy - 5),
             (cx - w * 0.20, cy + 8),
             (cx + w * 0.20, cy + 8),
             (cx + w * 0.50, cy - 5),
-        ], p.edge, 5.2)
+        ], p.edge, 4.8)
     elif shape == 'frown':
         p.stroke([
-            (cx - w * 0.40, cy + 9),
+            (cx - w * 0.40, cy + 8),
             (cx, cy - 4),
-            (cx + w * 0.40, cy + 9),
-        ], p.edge, 5.2)
+            (cx + w * 0.40, cy + 8),
+        ], p.edge, 4.8)
     elif shape == 'O':
-        p.oval(cx, cy + 5, w * 0.28, w * 0.34, PALETTE['lip_lower'], ow=3.2, rough=0.15)
-        p.oval(cx, cy + 5, w * 0.21, w * 0.27, dark, ow=3.5, rough=0.1)
-        p.oval(cx, cy + 16, w * 0.14, w * 0.09, tongue, edge=False, rough=0.0)
+        p.oval(cx, cy + 5, w * 0.29, w * 0.35, PALETTE['lip_lower'], edge=False, rough=0.0)
+        p.oval(cx, cy + 5, w * 0.21, w * 0.27, dark, ow=3.2, rough=0.0)
+        p.oval(cx, cy + 14, w * 0.13, w * 0.08, tongue, edge=False, rough=0.0)
     else:
-        hw, hh = {'small': (0.34, 0.16), 'A': (0.48, 0.44), 'E': (0.56, 0.23)}[shape]
+        hw, hh = {'small': (0.34, 0.16), 'A': (0.48, 0.43), 'E': (0.56, 0.23)}[shape]
         top = [(cx - w * hw, cy), (cx + w * hw, cy)]
         curve = [(cx + w * hw * math.cos(t), cy + w * hh * math.sin(t)) for t in np.linspace(0, math.pi, 14)]
-        # Outer lip frame
         lip_pts = [(cx - w * (hw + 0.07), cy - 3), (cx + w * (hw + 0.07), cy - 3)] + [
             (cx + w * (hw + 0.07) * math.cos(t), cy + w * (hh + 0.09) * math.sin(t)) for t in np.linspace(0, math.pi, 14)
         ][1:-1]
-        p.poly(lip_pts, PALETTE['lip_lower'], ow=2.5, rough=0.15)
-        p.poly(top + curve[1:-1], dark, ow=3.8, rough=0.15)
+        p.poly(lip_pts, PALETTE['lip_lower'], edge=False, rough=0.0)
+        p.poly(top + curve[1:-1], dark, ow=3.5, rough=0.1)
         if shape in ('A', 'E'):
             p.poly([
                 (cx - w * hw * 0.72, cy + 2),
@@ -424,80 +400,76 @@ def _cricketer_mouth(p, cx, cy, w, shape):
                 (cx - w * hw * 0.56, cy + w * 0.09),
             ], teeth, edge=False, rough=0.0)
         if shape == 'A':
-            p.oval(cx, cy + w * hh * 0.68, w * 0.21, w * 0.10, tongue, edge=False, rough=0.0)
+            p.oval(cx, cy + w * hh * 0.66, w * 0.20, w * 0.09, tongue, edge=False, rough=0.0)
 
 
 def _cricketer_face(p, head, hw, hh, o, st):
-    """Almond eyes, sculpted black eyebrows, defined nose, stubble, and lip-sync mouth."""
+    """Focused almond eyes, sculpted black eyebrows, defined nose, smooth stubble, and lip-sync mouth."""
     cx, cy = head
-    ex, er = hw * 0.41, hw * 0.175
+    ex, er = hw * 0.42, hw * 0.18
     ey = cy - hh * 0.05
     look = st.get('look', 0) * er * 0.22
     expr, eyes = st.get('expr', 'neutral'), st.get('eyes', 'open')
 
-    # Subtle jaw/chin stubble contour + crisp stubble ticks (kept flat <=22px to avoid cardboard rim)
-    p.oval(cx, cy + hh * 0.78, hw * 0.42, 9.5, PALETTE['stubble'], edge=False, rough=0.0)
-    p.oval(cx, cy + hh * 0.39, hw * 0.32, 7.0, PALETTE['stubble'], edge=False, rough=0.0)
-    for row in range(3):
-        yy = cy + hh * (0.64 + row * 0.11)
-        span = 0.60 - row * 0.16
-        for dx in np.linspace(-span, span, 9 - row * 2):
-            xx = cx + dx * hw
-            p.stroke([(xx, yy), (xx, yy + 3.0)], PALETTE['stubble_tick'], 1.7)
-    for dx in np.linspace(-0.26, 0.26, 7):
-        xx = cx + dx * hw
-        p.stroke([(xx, cy + hh * 0.37), (xx, cy + hh * 0.42)], PALETTE['stubble_tick'], 1.7)
+    # Clean contoured stubble shadow along jawline, chin & faint upper-lip shadow (zero picket lines!)
+    for sgn in (-1, 1):
+        p.stroke([
+            (cx + sgn * hw * 0.78, cy + hh * 0.26),
+            (cx + sgn * hw * 0.64, cy + hh * 0.58),
+            (cx + sgn * hw * 0.34, cy + hh * 0.86),
+            (cx, cy + hh * 0.92),
+        ], PALETTE['stubble'], 11)
+    p.oval(cx, cy + hh * 0.78, hw * 0.38, 9.0, PALETTE['stubble'], edge=False, rough=0.0)
+    p.oval(cx, cy + hh * 0.39, hw * 0.30, 5.5, PALETTE['stubble'], edge=False, rough=0.0)
 
-    # Eyes (almond-shaped athletic eyes + blink + expressions)
+    # Eyes (focused almond shape matching reference + blink + expressions)
     for sgn in (-1, 1):
         x = cx + sgn * ex
         if eyes == 'closed' or expr == 'sleep':
-            p.stroke([(x - er * 0.95, ey + 2), (x, ey + er * 0.38), (x + er * 0.95, ey + 2)], p.edge, 5.2)
+            p.stroke([(x - er * 0.95, ey + 2), (x, ey + er * 0.35), (x + er * 0.95, ey + 2)], p.edge, 4.8)
         elif expr == 'laugh':
-            p.stroke([(x - er * 0.95, ey + 3), (x, ey - er * 0.42), (x + er * 0.95, ey + 3)], p.edge, 5.5)
+            p.stroke([(x - er * 0.95, ey + 3), (x, ey - er * 0.38), (x + er * 0.95, ey + 3)], p.edge, 5.0)
         else:
             r = er * (1.16 if expr == 'shocked' else 1.0)
             sclera = [
                 (x - r * 1.15, ey + 1),
-                (x - r * 0.45, ey - r * 0.62),
-                (x + r * 0.45, ey - r * 0.62),
+                (x - r * 0.45, ey - r * 0.52),
+                (x + r * 0.45, ey - r * 0.52),
                 (x + r * 1.15, ey + 1),
-                (x + r * 0.45, ey + r * 0.56),
-                (x - r * 0.45, ey + r * 0.56),
+                (x + r * 0.45, ey + r * 0.48),
+                (x - r * 0.45, ey + r * 0.48),
             ]
-            p.poly(sclera, (255, 255, 255), ow=2.8, rough=0.0)
-            iris_r = r * (0.42 if expr == 'shocked' else 0.54)
+            p.poly(sclera, (255, 255, 255), ow=2.5, rough=0.0)
+            iris_r = r * (0.40 if expr == 'shocked' else 0.50)
             p.oval(x + look, ey, iris_r, iris_r, (58, 34, 22), edge=False, rough=0.0)
-            p.oval(x + look, ey, iris_r * 0.56, iris_r * 0.56, (22, 13, 10), edge=False, rough=0.0)
-            p.oval(x + look + iris_r * 0.34, ey - iris_r * 0.32, iris_r * 0.24, iris_r * 0.24, (255, 255, 255), edge=False, rough=0.0)
-            # Bold upper eyelid line
-            p.stroke([(x - r * 1.18, ey + 1), (x - r * 0.45, ey - r * 0.64), (x + r * 0.45, ey - r * 0.64), (x + r * 1.18, ey + 1)], p.edge, 4.2)
+            p.oval(x + look, ey, iris_r * 0.55, iris_r * 0.55, (20, 12, 10), edge=False, rough=0.0)
+            p.oval(x + look + iris_r * 0.34, ey - iris_r * 0.30, iris_r * 0.24, iris_r * 0.24, (255, 255, 255), edge=False, rough=0.0)
+            p.stroke([(x - r * 1.18, ey + 1), (x - r * 0.45, ey - r * 0.54), (x + r * 0.45, ey - r * 0.54), (x + r * 1.18, ey + 1)], p.edge, 3.8)
             if eyes == 'half' or expr == 'smug':
-                p.poly([(x - r * 1.25, ey - r * 0.8), (x + r * 1.25, ey - r * 0.8), (x + r * 1.25, ey - r * 0.05), (x - r * 1.25, ey - r * 0.05)],
+                p.poly([(x - r * 1.25, ey - r * 0.7), (x + r * 1.25, ey - r * 0.7), (x + r * 1.25, ey - r * 0.04), (x - r * 1.25, ey - r * 0.04)],
                        o['skin'], edge=False, rough=0.0)
-                p.stroke([(x - r * 1.15, ey - r * 0.05), (x + r * 1.15, ey - r * 0.05)], p.edge, 4.0)
+                p.stroke([(x - r * 1.15, ey - r * 0.04), (x + r * 1.15, ey - r * 0.04)], p.edge, 3.6)
 
-        # Sculpted black polygon eyebrows
-        tilt = {'sad': -10, 'scared': -9, 'angry': 12}.get(expr, 0)
-        by = ey - er * 1.12 - (10 if expr == 'shocked' else 0)
+        # Focused sculpted black eyebrows closer to eyes
+        tilt = {'sad': -9, 'scared': -8, 'angry': 11}.get(expr, 0)
+        by = ey - er * 0.92 - (9 if expr == 'shocked' else 0)
         brow_poly = [
-            (x - sgn * er * 1.15, by + tilt * 0.55 - 4.5),
-            (x + sgn * er * 0.20, by - 6.0),
-            (x + sgn * er * 1.20, by - tilt * 0.55 - 2.0),
-            (x + sgn * er * 1.15, by - tilt * 0.55 + 3.5),
-            (x + sgn * er * 0.15, by + 2.0),
-            (x - sgn * er * 1.15, by + tilt * 0.55 + 3.5),
+            (x - sgn * er * 1.12, by + tilt * 0.55 - 4.0),
+            (x + sgn * er * 0.20, by - 5.2),
+            (x + sgn * er * 1.16, by - tilt * 0.55 - 1.8),
+            (x + sgn * er * 1.12, by - tilt * 0.55 + 3.0),
+            (x + sgn * er * 0.15, by + 1.8),
+            (x - sgn * er * 1.12, by + tilt * 0.55 + 3.0),
         ]
-        p.poly(brow_poly, PALETTE['brow'], ow=1.5, rough=0.1)
+        p.poly(brow_poly, PALETTE['brow'], ow=1.2, rough=0.0)
 
-    # Nose (lit bridge + shaded rounded tip + crisp nostril strokes)
+    # Defined athletic nose
     ny = cy + hh * 0.22
-    p.stroke([(cx, ey + er * 0.15), (cx, ny - 6)], PALETTE['skin_lit'], 7.0)
-    p.poly([(cx - 12, ny - 4), (cx + 12, ny - 4), (cx + 16, ny + 7), (cx, ny + 12), (cx - 16, ny + 7)],
-           PALETTE['skin_shade'], edge=False, rough=0.15)
-    p.stroke([(cx - 14, ny + 5), (cx - 6, ny + 9), (cx, ny + 11), (cx + 6, ny + 9), (cx + 14, ny + 5)], p.edge, 3.6)
+    p.stroke([(cx, ey + er * 0.12), (cx, ny - 6)], PALETTE['skin_lit'], 6.5)
+    p.poly([(cx - 11, ny - 4), (cx + 11, ny - 4), (cx + 14, ny + 6), (cx, ny + 10), (cx - 14, ny + 6)],
+           PALETTE['skin_shade'], edge=False, rough=0.1)
+    p.stroke([(cx - 13, ny + 4), (cx - 5, ny + 8), (cx, ny + 10), (cx + 5, ny + 8), (cx + 13, ny + 4)], p.edge, 3.2)
 
-    # Mouth (lip-sync overrides default expression mouth)
     mshape = st.get('mouth') or {
         'happy': 'smile',
         'laugh': 'A',
@@ -506,71 +478,72 @@ def _cricketer_face(p, head, hw, hh, o, st):
         'shocked': 'O',
         'scared': 'small',
     }.get(expr, 'closed')
-    _cricketer_mouth(p, cx, cy + hh * 0.54, hw * 0.62, mshape)
+    _cricketer_mouth(p, cx, cy + hh * 0.54, hw * 0.60, mshape)
 
-    # Tears / sweat expression overlays
     if expr == 'sad' or st.get('tears'):
         for sgn in (-1, 1):
             x = cx + sgn * ex
-            p.limb([(x, ey + er * 0.8), (x + sgn * 3, ey + er * 0.8 + 34 + 16 * (st.get('t', 0) % 1))], 5.5, (168, 210, 242))
+            p.limb([(x, ey + er * 0.75), (x + sgn * 3, ey + er * 0.75 + 32 + 16 * (st.get('t', 0) % 1))], 5.0, (168, 210, 242))
     if expr in ('scared', 'shocked'):
-        slide = (st.get('t', 0) * 60) % 30
-        for dx, dy, r_drop in ((0.96, -0.52, 11), (1.14, -0.25, 9)):
+        slide = (st.get('t', 0) * 60) % 28
+        for dx, dy, r_drop in ((0.98, -0.50, 10), (1.16, -0.24, 8)):
             dx_x, dy_y = cx + hw * dx, cy + hh * dy + slide
             p.poly([(dx_x, dy_y - r_drop * 2), (dx_x + r_drop, dy_y), (dx_x, dy_y + r_drop), (dx_x - r_drop, dy_y)],
-                   (176, 224, 255), ow=2.5, rough=0.15)
+                   (176, 224, 255), ow=2.2, rough=0.1)
 
 
 def _draw_hair(p, head, hw, hh, front=True):
-    """Layered wavy/curly black hair matching the cricketer's short curly style."""
+    """Tousled short curly black hair matching the cricketer's hairline and wavy top."""
     cx, cy = head
     if not front:
-        # Back hair silhouette behind upper ears & temples
         back = [
-            (cx - hw * 1.04, cy - hh * 0.12),
-            (cx - hw * 1.06, cy - hh * 0.68),
-            (cx - hw * 0.65, cy - hh * 1.12),
+            (cx - hw * 1.03, cy - hh * 0.14),
+            (cx - hw * 1.05, cy - hh * 0.66),
+            (cx - hw * 0.64, cy - hh * 1.12),
             (cx, cy - hh * 1.24),
-            (cx + hw * 0.65, cy - hh * 1.12),
-            (cx + hw * 1.06, cy - hh * 0.68),
-            (cx + hw * 1.04, cy - hh * 0.12),
+            (cx + hw * 0.64, cy - hh * 1.12),
+            (cx + hw * 1.05, cy - hh * 0.66),
+            (cx + hw * 1.03, cy - hh * 0.14),
         ]
-        p.poly(back, PALETTE['hair'], ow=4.0, rough=0.45)
+        p.poly(back, PALETTE['hair'], ow=3.8, rough=0.4)
         return
 
-    # Curly top & temple hairline cutout
+    # Jagged wavy curly silhouette across crown (no shiny round blobs!)
     crown = [
-        (cx - hw * 1.02, cy - hh * 0.18),
-        (cx - hw * 1.06, cy - hh * 0.56),
-        (cx - hw * 0.94, cy - hh * 0.88),
-        (cx - hw * 0.72, cy - hh * 1.08),
-        (cx - hw * 0.44, cy - hh * 1.22),
-        (cx - hw * 0.18, cy - hh * 1.15),
-        (cx + 2, cy - hh * 1.28),
-        (cx + hw * 0.28, cy - hh * 1.18),
-        (cx + hw * 0.56, cy - hh * 1.22),
-        (cx + hw * 0.82, cy - hh * 1.02),
-        (cx + hw * 1.02, cy - hh * 0.74),
-        (cx + hw * 1.04, cy - hh * 0.34),
-        (cx + hw * 0.96, cy - hh * 0.18),
+        (cx - hw * 1.00, cy - hh * 0.16),
+        (cx - hw * 1.05, cy - hh * 0.56),
+        (cx - hw * 0.96, cy - hh * 0.88),
+        (cx - hw * 0.82, cy - hh * 1.02),
+        (cx - hw * 0.66, cy - hh * 1.15),
+        (cx - hw * 0.50, cy - hh * 1.10),
+        (cx - hw * 0.34, cy - hh * 1.24),
+        (cx - hw * 0.16, cy - hh * 1.16),
+        (cx + hw * 0.02, cy - hh * 1.30),
+        (cx + hw * 0.22, cy - hh * 1.18),
+        (cx + hw * 0.42, cy - hh * 1.25),
+        (cx + hw * 0.58, cy - hh * 1.14),
+        (cx + hw * 0.78, cy - hh * 1.12),
+        (cx + hw * 0.96, cy - hh * 0.88),
+        (cx + hw * 1.04, cy - hh * 0.52),
+        (cx + hw * 0.98, cy - hh * 0.16),
         # Tapered wavy hairline across forehead
-        (cx + hw * 0.86, cy - hh * 0.46),
-        (cx + hw * 0.60, cy - hh * 0.62),
-        (cx + hw * 0.25, cy - hh * 0.66),
-        (cx, cy - hh * 0.58),
-        (cx - hw * 0.28, cy - hh * 0.66),
-        (cx - hw * 0.62, cy - hh * 0.60),
-        (cx - hw * 0.88, cy - hh * 0.44),
+        (cx + hw * 0.84, cy - hh * 0.48),
+        (cx + hw * 0.56, cy - hh * 0.62),
+        (cx + hw * 0.24, cy - hh * 0.67),
+        (cx, cy - hh * 0.60),
+        (cx - hw * 0.26, cy - hh * 0.67),
+        (cx - hw * 0.58, cy - hh * 0.61),
+        (cx - hw * 0.86, cy - hh * 0.46),
     ]
-    p.poly(crown, PALETTE['hair'], ow=4.0, rough=0.45)
+    p.poly(crown, PALETTE['hair'], ow=3.8, rough=0.45)
 
-    # Layered curl tufts for paper-cutout depth on top of hair
-    for tx, ty, rx, ry in (
-        (cx - hw * 0.36, cy - hh * 0.94, 24, 15),
-        (cx + hw * 0.08, cy - hh * 0.98, 28, 16),
-        (cx + hw * 0.48, cy - hh * 0.88, 22, 14),
+    # Subtle curved hair lock highlights (crisp dark strokes, zero pebbles)
+    for pts in (
+        [(cx - hw * 0.54, cy - hh * 0.84), (cx - hw * 0.30, cy - hh * 0.98), (cx - hw * 0.08, cy - hh * 0.88)],
+        [(cx - hw * 0.04, cy - hh * 1.02), (cx + hw * 0.22, cy - hh * 1.08), (cx + hw * 0.44, cy - hh * 0.94)],
+        [(cx + hw * 0.48, cy - hh * 0.84), (cx + hw * 0.68, cy - hh * 0.92)],
     ):
-        p.oval(tx, ty, rx, ry, PALETTE['hair_curl'], ow=2.2, rough=0.4)
+        p.stroke(pts, PALETTE['hair_shine'], 3.2)
 
 
 @actor('cricketer')
@@ -587,23 +560,23 @@ def cricketer(o, st):
         'bottom': PALETTE['jersey'],
         **o,
     }
-    p = Pen(CW, CH, edge=INK, ow=4.2)
+    p = Pen(CW, CH, edge=INK, ow=4.0)
     cx = CW / 2
-    leg_len, torso_len, sw, lr, arm_len = 355, 295, 102, 25, 136
-    hw, hh = 102, 121  # half-width / half-height of head
+    # Athletic adult cricketer proportions (head fits cleanly without bobblehead look; arms stay inside CW=760)
+    leg_len, torso_len, sw, lr, arm_len = 372, 308, 96, 23, 122
+    hw, hh = 88, 108
 
     walk = st.get('walk')
     bob = abs(math.sin(walk)) * 12 if walk is not None else 0
     breathe = math.sin(st.get('t', 0) * 2 * math.pi / 3) * 2.5
     hip = FEET - 14 - leg_len - bob
     sh = hip - torso_len - breathe
-    nod = {'A': -6, 'O': -4, 'E': -2.5, 'small': 0}.get(st.get('mouth'), 1.5 if st.get('mouth') else 0)
+    nod = {'A': -5, 'O': -4, 'E': -2.5, 'small': 0}.get(st.get('mouth'), 1.5 if st.get('mouth') else 0)
     head = (
         cx + st.get('lean', 0) * 9 + nod * 0.4,
-        sh - hh - 18 + nod + (12 if st.get('expr') == 'sad' else 0),
+        sh - hh - 20 + nod + (10 if st.get('expr') == 'sad' else 0),
     )
 
-    # Interpolate arm poses with overshoot
     a = POSES[st.get('pose_from', 'rest')]
     b = POSES[st.get('pose', 'rest')]
     pt = st.get('pose_t', 1.0)
@@ -612,65 +585,62 @@ def cricketer(o, st):
         s = a[side][0] + (b[side][0] - a[side][0]) * pt
         e = a[side][1] + (b[side][1] - a[side][1]) * pt
         if walk is not None and st.get('pose', 'rest') == 'rest':
-            s += math.sin(walk + (0 if sgn < 0 else math.pi)) * 22
+            # Natural outward-angled arm swing during walk (clear of torso/hips)
+            s = sgn * 14 + math.sin(walk + (0 if sgn < 0 else math.pi)) * 18
+            e = sgn * 6
         if st.get('pose') == 'wave' and side == 'f':
             e += math.sin(st.get('t', 0) * 12) * 18 * pt
-        root = (cx + sgn * sw * 0.94, sh + 30)
+        root = (cx + sgn * sw * 0.90, sh + 32)
         elbow = polar(root, s, arm_len)
         wrist = polar(elbow, s + e, arm_len * 0.92)
         arms[side] = (root, elbow, wrist, s + e, (b if pt > 0.5 else a)['h' + side])
 
-    # 1. Back hair & back arm (behind torso unless raised)
     _draw_hair(p, head, hw, hh, front=False)
     front_first = arms['b'][2][1] < sh + torso_len * 0.85
     if not front_first:
         _draw_cricketer_arm(p, 'b', *arms['b'], o, lr)
 
-    # 2. Track pants, orange hip trim, shoes & jersey torso
     _draw_legs_and_shorts(p, cx, hip, leg_len, walk, o)
     _draw_jersey(p, cx, sh, hip, o)
     if front_first:
         _draw_cricketer_arm(p, 'b', *arms['b'], o, lr)
 
-    # 3. Athletic neck + chin shadow
+    # Athletic muscular neck
     p.poly([
-        (cx - 32, sh + 12),
-        (cx + 32, sh + 12),
+        (cx - 33, sh + 12),
+        (cx + 33, sh + 12),
         (head[0] + 34, head[1] + hh * 0.72),
         (head[0] - 34, head[1] + hh * 0.72),
-    ], o['skin'], ow=4.0, rough=0.25)
+    ], o['skin'], ow=3.8, rough=0.2)
 
-    # 4. Both ears (front-facing athletic portrait)
+    # Both ears
     for sgn in (-1, 1):
         ex_ear = head[0] + sgn * hw * 0.98
-        ey_ear = head[1] + hh * 0.14
-        p.oval(ex_ear, ey_ear, hw * 0.18, hh * 0.23, o['skin'], ow=3.8, rough=0.2)
-        p.stroke([(ex_ear - sgn * 3, ey_ear - 12), (ex_ear + sgn * 3, ey_ear + 2), (ex_ear - sgn * 2, ey_ear + 13)],
-                 PALETTE['skin_shade'], 3.0)
+        ey_ear = head[1] + hh * 0.12
+        p.oval(ex_ear, ey_ear, hw * 0.18, hh * 0.22, o['skin'], ow=3.6, rough=0.15)
+        p.stroke([(ex_ear - sgn * 3, ey_ear - 10), (ex_ear + sgn * 2, ey_ear + 2), (ex_ear - sgn * 2, ey_ear + 11)],
+                 PALETTE['skin_shade'], 2.8)
 
-    # 5. Structured athletic head / jaw polygon
+    # Athletic tapered jawline matching reference
     hx, hy = head
     jaw = [
         (hx - hw * 0.92, hy - hh * 0.45),
-        (hx - hw * 0.56, hy - hh * 0.95),
+        (hx - hw * 0.58, hy - hh * 0.95),
         (hx, hy - hh * 1.05),
-        (hx + hw * 0.56, hy - hh * 0.95),
+        (hx + hw * 0.58, hy - hh * 0.95),
         (hx + hw * 0.92, hy - hh * 0.45),
-        (hx + hw * 0.96, hy + hh * 0.10),
-        (hx + hw * 0.80, hy + hh * 0.56),
-        (hx + hw * 0.42, hy + hh * 0.90),
-        (hx, hy + hh * 0.99),
-        (hx - hw * 0.42, hy + hh * 0.90),
-        (hx - hw * 0.80, hy + hh * 0.56),
-        (hx - hw * 0.96, hy + hh * 0.10),
+        (hx + hw * 0.94, hy + hh * 0.08),
+        (hx + hw * 0.73, hy + hh * 0.55),
+        (hx + hw * 0.36, hy + hh * 0.90),
+        (hx, hy + hh * 0.98),
+        (hx - hw * 0.36, hy + hh * 0.90),
+        (hx - hw * 0.73, hy + hh * 0.55),
+        (hx - hw * 0.94, hy + hh * 0.08),
     ]
-    p.poly(jaw, o['skin'], ow=4.2, rough=0.3)
+    p.poly(jaw, o['skin'], ow=4.0, rough=0.25)
 
-    # 6. Face features (stubble, eyes, brows, nose, mouth) + curly front hair
     _cricketer_face(p, head, hw, hh, o, st)
     _draw_hair(p, head, hw, hh, front=True)
-
-    # 7. Front arm
     _draw_cricketer_arm(p, 'f', *arms['f'], o, lr)
 
     im = p.finish(0.0)
