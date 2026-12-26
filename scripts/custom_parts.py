@@ -142,12 +142,12 @@ def _draw_legs_and_shorts(p, cx, hip, leg_len, walk, o):
     leg_data = []
     for sgn, phase in ((-1, math.pi), (1, 0)):
         if walk is not None:
-            swing = math.sin(walk + phase) * 19
-            lift = max(0, math.cos(walk + phase)) * 22
-            hip_x = cx + sgn * 38
+            swing = math.sin(walk + phase) * 14
+            lift = max(0, math.cos(walk + phase)) * 20
+            hip_x = cx + sgn * 36
             ankle_x = hip_x + math.sin(math.radians(swing)) * leg_len
             ankle_y = FEET - 22 - lift
-            knee_bend = max(0, math.cos(walk + phase)) * 24
+            knee_bend = max(0, math.cos(walk + phase)) * 18
             knee_x = (hip_x + ankle_x) / 2 + knee_bend
             knee_y = (hip + ankle_y) / 2 - lift * 0.25
         else:
@@ -274,10 +274,10 @@ def _draw_jersey(p, cx, sh, hip, o):
     ix, iy = cx, sh + 158
     ft = _font(50)
     p.d = ImageDraw.Draw(p.im)
-    p.d.text((ix * SS, iy * SS), 'INDIA', font=ft, fill=(14, 24, 52),
-             anchor='mm', stroke_width=int(6.5 * SS), stroke_fill=(14, 24, 52))
+    p.d.text((ix * SS, iy * SS), 'INDIA', font=ft, fill=(10, 18, 42),
+             anchor='mm', stroke_width=int(7.5 * SS), stroke_fill=(10, 18, 42))
     p.d.text((ix * SS, iy * SS), 'INDIA', font=ft, fill=(255, 255, 255),
-             anchor='mm', stroke_width=int(4.0 * SS), stroke_fill=(255, 255, 255))
+             anchor='mm', stroke_width=int(4.2 * SS), stroke_fill=(255, 255, 255))
     p.d.text((ix * SS, iy * SS), 'INDIA', font=ft, fill=(251, 116, 16), anchor='mm')
 
     # Mandarin collar & front placket with button
@@ -297,22 +297,23 @@ def _draw_jersey(p, cx, sh, hip, o):
 
 def _draw_cricketer_arm(p, side, root, elbow, wrist, ang, hand_shape, o, lr):
     """Draw short-sleeved athletic arm with rounded shoulder cap + bare muscular forearm."""
-    # Bare upper-to-lower arm
-    p.limb([root, elbow, wrist], lr * 0.94, o['skin'])
+    dx, dy = elbow[0] - root[0], elbow[1] - root[1]
+    seg_len = math.hypot(dx, dy) or 1.0
+    ux, uy = dx / seg_len, dy / seg_len
+    nx, ny = -uy, ux
+
+    # Start bare skin inside mid-sleeve so skin never pokes out above the sleeve shoulder cap
+    slv_mid_arm = (root[0] + ux * seg_len * 0.36, root[1] + uy * seg_len * 0.36)
+    p.limb([slv_mid_arm, elbow, wrist], lr * 0.94, o['skin'])
     if side == 'b':
         _draw_wrist_bracelets(p, wrist, ang, lr)
     _cricketer_hand(p, wrist, ang, hand_shape, o['skin'], lr * 1.10)
 
     # Rounded raglan-style short sleeve aligned smoothly from shoulder into upper arm
-    dx, dy = elbow[0] - root[0], elbow[1] - root[1]
-    seg_len = math.hypot(dx, dy) or 1.0
-    ux, uy = dx / seg_len, dy / seg_len
-    nx, ny = -uy, ux
     slv_end = (root[0] + ux * seg_len * 0.56, root[1] + uy * seg_len * 0.56)
     r_sh = lr * 1.32
     r_cuff = lr * 1.24
 
-    # Smooth domed shoulder cap (no sharp protruding box corners!)
     cap_pts = []
     for k in range(9):
         t = -1.0 + 2.0 * k / 8.0
@@ -585,8 +586,8 @@ def cricketer(o, st):
         s = a[side][0] + (b[side][0] - a[side][0]) * pt
         e = a[side][1] + (b[side][1] - a[side][1]) * pt
         if walk is not None and st.get('pose', 'rest') == 'rest':
-            # Natural outward-angled arm swing during walk (clear of torso/hips)
-            s = sgn * 14 + math.sin(walk + (0 if sgn < 0 else math.pi)) * 18
+            # Natural outward-angled arm swing during walk (never crosses inward over waist)
+            s = sgn * 20 + math.sin(walk + (0 if sgn < 0 else math.pi)) * 14
             e = sgn * 6
         if st.get('pose') == 'wave' and side == 'f':
             e += math.sin(st.get('t', 0) * 12) * 18 * pt
