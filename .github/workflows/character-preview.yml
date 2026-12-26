@@ -1,0 +1,25 @@
+name: Character Preview Sheets
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 2
+      - uses: actions/setup-python@v5
+        timeout-minutes: 2
+        with:
+          python-version: '3.12'
+      - name: Install Python deps
+        run: python3 -m pip install --quiet pillow numpy
+      - name: Render character preview sheets
+        run: python3 scripts/make_char_preview.py preview_out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: char-preview
+          path: preview_out/
+          retention-days: 3
